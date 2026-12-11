@@ -1,0 +1,41 @@
+function showModal(title, content, submitLabel, onSubmit) {
+  $("#modalTitle").textContent = title;
+  $("#modalBody").innerHTML =
+    `<form id="workForm">${content}<div class="d-flex justify-content-end gap-2 mt-4"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">${esc(submitLabel)}</button></div></form>`;
+  const form = $("#workForm");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const button = form.querySelector('[type="submit"]');
+    button.disabled = true;
+    button.innerHTML =
+      '<span class="spinner-border spinner-border-sm me-2"></span>Saving';
+    try {
+      await onSubmit(new FormData(form));
+      bootstrap.Modal.getOrCreateInstance($("#workModal")).hide();
+    } catch (error) {
+      showError(error);
+    } finally {
+      button.disabled = false;
+      button.textContent = submitLabel;
+    }
+  });
+  bootstrap.Modal.getOrCreateInstance($("#workModal")).show();
+}
+const input = (
+  label,
+  name,
+  type = "text",
+  value = "",
+  required = true,
+  attrs = "",
+) =>
+  `<div class="mb-3"><label class="form-label">${esc(label)}</label><input class="form-control" name="${esc(name)}" type="${type}" value="${esc(value)}" ${required ? "required" : ""} ${attrs}></div>`;
+function complaintForm(item = {}) {
+  return `<div class="row g-2"><div class="col-md-4">${input("Door / house no.", "door_no", "text", item.door_no || "", true, 'maxlength="20"')}</div><div class="col-md-8">${input("Street", "street", "text", item.street || "", true, 'maxlength="150"')}</div><div class="col-md-8">${input("District", "district", "text", item.district || "", true, 'maxlength="100"')}</div><div class="col-md-4">${input("PIN code", "pincode", "text", item.pincode || "", true, 'pattern="[1-9][0-9]{5}"')}</div><div class="col-md-6"><label class="form-label">Failure type</label><select class="form-select" name="failure_type" required><option value="">Choose a type</option>${["Power outage", "Voltage fluctuation", "Broken wire", "Transformer issue", "Other"].map((type) => `<option ${item.failure_type === type ? "selected" : ""}>${type}</option>`).join("")}</select></div><div class="col-12">${input("Describe the issue", "description", "text", item.description || "", true, 'minlength="10"')}</div></div>`;
+}
+function complaintDetail(item) {
+  $("#detailBody").innerHTML =
+    `<div class="d-flex justify-content-between align-items-start mb-3"><div><div class="eyebrow">${esc(item.complaint_number)}</div><div class="mt-2">${statusBadge(item.status)}</div></div><div class="text-end text-secondary small">${esc(dateText(item.created_at))}</div></div><div class="info-grid"><div class="info-item"><small>Failure type</small><strong>${esc(item.failure_type)}</strong></div><div class="info-item"><small>Priority</small><strong>${esc(item.priority)}</strong></div><div class="info-item"><small>Service address</small><strong>${esc(locationText(item))}</strong></div><div class="info-item"><small>Last updated</small><strong>${esc(dateText(item.updated_at))}</strong></div><div class="info-item" style="grid-column:1/-1"><small>Description</small><strong>${esc(item.description)}</strong></div></div>${item.image_path ? `<p class="small text-secondary mt-3 mb-0">Complaint image: ${esc(item.image_path)}</p>` : ""}`;
+  bootstrap.Modal.getOrCreateInstance($("#detailModal")).show();
+}

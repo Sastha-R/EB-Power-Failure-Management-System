@@ -1,5 +1,24 @@
+# Environment
 .env
-.myvenv
-create_admin
-logs
+
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.myvenv/
+venv/
+
+# Logs
+*.log
+logs/
+
+# Uploads
+backend/uploads/*
+
+# VS Code
+.vscode/
+
+# IDE
+.idea/
 
