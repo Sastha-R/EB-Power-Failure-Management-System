@@ -1,4 +1,4 @@
-from sqlalchemy import func, or_, select
+from sqlalchemy import desc, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.complaint import Complaint
@@ -25,7 +25,9 @@ class ComplaintRepository(ComplaintRepositoryInterface):
         self, db: AsyncSession, customer_id: int
     ) -> list[Complaint]:
         result = await db.execute(
-            select(Complaint).where(Complaint.customer_id == customer_id)
+            select(Complaint)
+            .where(Complaint.customer_id == customer_id)
+            .order_by(desc(Complaint.created_at))
         )
 
         return result.scalars().all()
@@ -60,7 +62,11 @@ class ComplaintRepository(ComplaintRepositoryInterface):
             )
             filters.append(Complaint.id.in_(assigned_complaints))
 
-        statement = select(Complaint).where(*filters)
+        statement = (
+            select(Complaint)
+            .where(*filters)
+            .order_by(desc(Complaint.created_at))
+        )
         count_statement = select(func.count(Complaint.id)).where(*filters)
         result = await db.execute(statement.offset(skip).limit(limit))
         total = await db.scalar(count_statement)
@@ -92,6 +98,7 @@ class ComplaintRepository(ComplaintRepositoryInterface):
             select(Complaint)
             .join(ComplaintAssignment, Complaint.id == ComplaintAssignment.complaint_id)
             .where(ComplaintAssignment.lineman_id == lineman_id)
+            .order_by(desc(Complaint.created_at))
         )
 
         return result.scalars().all()

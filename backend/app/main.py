@@ -21,6 +21,8 @@ from app.middleware.request_logging_middleware import (
 from app.utils.logging_config import setup_logging
 from app.utils.startup import check_admin_exists
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 
 setup_logging()
 
@@ -56,7 +58,13 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["X-Total-Count"],
 )
+UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
 
+app.mount(
+    "/uploads",
+    StaticFiles(directory=UPLOAD_DIR),
+    name="uploads"
+)
 register_exception_handlers(app)
 
 

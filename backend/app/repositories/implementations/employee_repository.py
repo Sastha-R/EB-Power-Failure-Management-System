@@ -1,4 +1,4 @@
-from sqlalchemy import func, select
+from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Employee
@@ -59,7 +59,7 @@ class EmployeeRepository(EmployeeRepositoryInterface):
         if role:
             filters.append(func.lower(Employee.role) == role.lower())
 
-        statement = select(Employee).where(*filters)
+        statement = select(Employee).where(*filters).order_by(desc(Employee.created_at))
         count_statement = select(func.count(Employee.id)).where(*filters)
         result = await db.execute(statement.offset(offset).limit(limit))
         total = await db.scalar(count_statement)

@@ -1,4 +1,4 @@
-from sqlalchemy import func, select
+from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Customer
@@ -58,7 +58,7 @@ class CustomerRepository(CustomerRepositoryInterface):
         if area:
             filters.append(Customer.district.ilike(f"%{area.strip()}%"))
 
-        statement = select(Customer).where(*filters)
+        statement = select(Customer).where(*filters).order_by(desc(Customer.created_at))
         count_statement = select(func.count(Customer.id)).where(*filters)
         result = await db.execute(statement.offset(offset).limit(limit))
         total = await db.scalar(count_statement)

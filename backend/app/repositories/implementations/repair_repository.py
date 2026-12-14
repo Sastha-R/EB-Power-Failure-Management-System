@@ -1,4 +1,4 @@
-from sqlalchemy import func, select
+from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.complaint_assignment import ComplaintAssignment
@@ -64,7 +64,11 @@ class RepairRepository(RepairRepositoryInterface):
         if complaint_id is not None:
             filters.append(RepairDetail.complaint_id == complaint_id)
 
-        statement = select(RepairDetail).where(*filters)
+        statement = (
+            select(RepairDetail)
+            .where(*filters)
+            .order_by(desc(RepairDetail.repair_completed_at))
+        )
         count_statement = select(func.count(RepairDetail.id)).where(*filters)
         result = await db.execute(statement.offset(skip).limit(limit))
         total = await db.scalar(count_statement)
