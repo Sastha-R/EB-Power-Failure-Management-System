@@ -15,15 +15,40 @@ async def test_employee_list_uses_pagination_and_admin_access(
 ) -> None:
     class Service:
         async def get_all_employees(
-            self, db: object, limit: int, offset: int
-        ):
+            self, db: object, limit: int, offset: int, search: str | None,
+            is_active: bool | None, role: str | None,
+        ) -> tuple[list[object], int]:
             assert (limit, offset) == (5, 10)
-            return []
+            assert (search, is_active, role) == (None, None, None)
+            return [], 0
 
     api_app.dependency_overrides[required_admin] = lambda: sample_admin
     api_app.dependency_overrides[get_employee_service] = Service
     response: Response = await api_client.get("/employees/?limit=5&offset=10")
     assert response.status_code == 200 and response.json() == []
+    assert response.headers["x-total-count"] == "0"
+
+
+@pytest.mark.api
+@pytest.mark.asyncio
+async def test_employee_filters_are_forwarded(
+    api_app: FastAPI, api_client: AsyncClient, sample_admin: SimpleNamespace
+) -> None:
+    class Service:
+        async def get_all_employees(
+            self, db: object, limit: int, offset: int, search: str | None,
+            is_active: bool | None, role: str | None,
+        ) -> tuple[list[object], int]:
+            assert (search, is_active, role) == ("Ravi", False, "LINEMAN")
+            return [], 4
+
+    api_app.dependency_overrides[required_admin] = lambda: sample_admin
+    api_app.dependency_overrides[get_employee_service] = Service
+    response = await api_client.get(
+        "/employees/?search=Ravi&is_active=false&role=LINEMAN"
+    )
+    assert response.status_code == 200
+    assert response.headers["x-total-count"] == "4"
 
 
 @pytest.mark.api

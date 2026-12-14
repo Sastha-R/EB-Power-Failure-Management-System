@@ -65,11 +65,15 @@ class CustomerService(CustomerServiceInterface):
         db: AsyncSession,
         limit: int,
         offset: int,
-    ) -> list[Customer]:
+        search: str | None = None,
+        area: str | None = None,
+    ) -> tuple[list[Customer], int]:
         return await self.customer_repository.get_all_customers(
             db,
             limit,
             offset,
+            search,
+            area,
         )
 
     async def deactivate_customer(

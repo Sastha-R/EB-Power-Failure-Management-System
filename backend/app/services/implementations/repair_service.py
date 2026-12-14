@@ -128,5 +128,14 @@ class RepairService(RepairServiceInterface):
 
         return await self.repair_repository.update_repair_image(db, repair, image_path)
 
-    async def get_all_repair_details(self, db: AsyncSession) -> list[RepairDetail]:
-        return await self.repair_repository.get_all_repair_details(db)
+    async def get_all_repair_details(
+        self,
+        db: AsyncSession,
+        lineman_id: int | None = None,
+        complaint_id: int | None = None,
+        skip: int = 0,
+        limit: int = 10,
+    ) -> tuple[list[RepairDetail], int]:
+        return await self.repair_repository.get_all_repair_details(
+            db, lineman_id, complaint_id, skip, limit
+        )

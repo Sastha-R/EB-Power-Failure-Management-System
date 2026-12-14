@@ -7,7 +7,7 @@ async function openAssign(complaintId) {
       throw new Error("There are no active linemen available to assign.");
     showModal(
       "Assign complaint",
-      `<input type="hidden" name="complaint_id" value="${esc(complaintId)}"><div class="mb-3"><label class="form-label">Lineman</label><select class="form-select" name="lineman_id" required><option value="">Select a lineman</option>${active.map((e) => `<option value="${esc(e.id)}">${esc(e.username)} Â· ${esc(e.employee_code)}</option>`).join("")}</select></div>${input("Assignment remarks (optional)", "remarks", "text", "", false)}`,
+      `<input type="hidden" name="complaint_id" value="${esc(complaintId)}"><div class="mb-3"><label class="form-label">Lineman</label><select class="form-select" name="lineman_id" required><option value="">Select a lineman</option>${active.map((e) => `<option value="${esc(e.id)}">${esc(e.username)} - ${esc(e.employee_code)}</option>`).join("")}</select></div>${input("Assignment remarks (optional)", "remarks", "text", "", false)}`,
       "Assign complaint",
       async (data) => {
         await api.post("/complaints/assign", {
@@ -27,6 +27,7 @@ function newComplaint() {
   showModal(
     "Register a complaint",
     complaintForm() +
+      complaintCreationFields() +
       `<div class="mb-2"><label class="form-label">Evidence image (optional)</label><input class="form-control" name="image" type="file" accept=".jpg,.jpeg,.png"></div>`,
     "Submit complaint",
     async (data) => {
@@ -40,6 +41,8 @@ function newComplaint() {
         "failure_type",
         "description",
       ].forEach((key) => (body[key] = data.get(key)));
+      body.priority = data.get("priority");
+      body.contact_number = data.get("contact_number");
       const result = await api.post("/complaints/", body);
       if (image?.size)
         await api.upload(`/complaints/${result.id}/image`, image);

@@ -56,6 +56,7 @@ async def test_repair_repository_create_and_lookup(
             "pincode": "600001",
             "failure_type": "Power outage",
             "description": "Power has been unavailable for hours",
+            "contact_number": customer.phone_number,
         },
     )
     repository: RepairRepository = RepairRepository()

@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi import APIRouter, Depends, File, Query, Response, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies.auth_dependency import (
@@ -49,8 +49,23 @@ async def get_all_complaints(
     current_admin: Annotated[Employee, Depends(required_admin)],
     db: Annotated[AsyncSession, Depends(get_db)],
     complaint_service: Annotated[ComplaintService, Depends(get_complaint_service)],
+    response: Response,
+    status_filter: str | None = Query(
+        default=None,
+        alias="status",
+        pattern="^(PENDING|ASSIGNED|REPAIR_COMPLETED|CLOSED)$",
+    ),
+    priority: str | None = Query(default=None, min_length=1, max_length=20),
+    area: str | None = Query(default=None, min_length=1, max_length=100),
+    assigned_to: int | None = Query(default=None, ge=1),
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=10, ge=1, le=100),
 ):
-    return await complaint_service.get_all_complaints(db)
+    complaints, total = await complaint_service.get_all_complaints(
+        db, status_filter, priority, area, assigned_to, skip, limit
+    )
+    response.headers["X-Total-Count"] = str(total)
+    return complaints
 
 
 @complaint_router.post("/assign")

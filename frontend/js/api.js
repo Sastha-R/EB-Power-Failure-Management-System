@@ -51,7 +51,7 @@ function confirmAction(message) {
 
 async function apiRequest(
   path,
-  { method = "GET", body, auth = true, headers = {} } = {},
+  { method = "GET", body, auth = true, headers = {}, includeMeta = false } = {},
 ) {
   const token = auth ? sessionStorage.getItem("eb_access_token") : null;
   const requestHeaders = { ...headers };
@@ -77,7 +77,8 @@ async function apiRequest(
   });
   if (response.status === 401 && auth && !path.startsWith("/auth/")) {
     const refreshed = await refreshToken();
-    if (refreshed) return apiRequest(path, { method, body, auth, headers });
+    if (refreshed)
+      return apiRequest(path, { method, body, auth, headers, includeMeta });
     clearAuth();
     if (location.pathname.endsWith("dashboard.html"))
       location.href = "index.html";
@@ -102,7 +103,12 @@ async function apiRequest(
       payload,
     );
   }
-  return payload;
+  return includeMeta
+    ? {
+        data: payload,
+        total: Number(response.headers.get("X-Total-Count") ?? payload.length),
+      }
+    : payload;
 }
 async function refreshToken() {
   const refresh = sessionStorage.getItem("eb_refresh_token");
@@ -126,6 +132,8 @@ function clearAuth() {
 }
 const api = {
   get: (path, options) => apiRequest(path, options),
+  getPage: (path, options = {}) =>
+    apiRequest(path, { ...options, includeMeta: true }),
   post: (path, body, options = {}) =>
     apiRequest(path, { ...options, method: "POST", body }),
   put: (path, body, options = {}) =>

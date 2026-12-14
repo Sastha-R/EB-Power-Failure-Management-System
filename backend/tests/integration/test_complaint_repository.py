@@ -38,6 +38,7 @@ async def test_complaint_repository_create_list_and_update(
             "pincode": "600001",
             "failure_type": "Power outage",
             "description": "Power has been unavailable for hours",
+            "contact_number": customer.phone_number,
         },
     )
 

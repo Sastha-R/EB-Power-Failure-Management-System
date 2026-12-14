@@ -16,7 +16,6 @@ const roleConfig = {
     links: [
       ["overview", "grid-1x2", "Overview"],
       ["complaints", "clipboard2-pulse", "My complaints"],
-      ["profile", "person-circle", "My account"],
     ],
   },
   lineman: {

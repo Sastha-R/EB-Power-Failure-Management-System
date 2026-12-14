@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Customer
@@ -49,10 +49,20 @@ class CustomerRepository(CustomerRepositoryInterface):
         db: AsyncSession,
         limit: int,
         offset: int,
-    ) -> list[Customer]:
-        result = await db.execute(select(Customer).limit(limit).offset(offset))
+        search: str | None = None,
+        area: str | None = None,
+    ) -> tuple[list[Customer], int]:
+        filters = []
+        if search:
+            filters.append(Customer.username.ilike(f"%{search.strip()}%"))
+        if area:
+            filters.append(Customer.district.ilike(f"%{area.strip()}%"))
 
-        return result.scalars().all()
+        statement = select(Customer).where(*filters)
+        count_statement = select(func.count(Customer.id)).where(*filters)
+        result = await db.execute(statement.offset(offset).limit(limit))
+        total = await db.scalar(count_statement)
+        return result.scalars().all(), int(total or 0)
 
     async def deactivate_customer(
         self,

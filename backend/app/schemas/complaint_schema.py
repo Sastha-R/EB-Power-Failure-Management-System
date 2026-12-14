@@ -1,6 +1,13 @@
 from datetime import datetime
+from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
+
+
+class ComplaintPriority(str, Enum):
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
 
 
 class ComplaintCreate(BaseModel):
@@ -10,6 +17,8 @@ class ComplaintCreate(BaseModel):
     pincode: str = Field(pattern=r"^[1-9][0-9]{5}$")
     failure_type: str = Field(max_length=100)
     description: str = Field(min_length=10)
+    priority: ComplaintPriority = ComplaintPriority.MEDIUM
+    contact_number: str = Field(pattern=r"^[6-9][0-9]{9}$")
 
 
 class ComplaintUpdate(BaseModel):

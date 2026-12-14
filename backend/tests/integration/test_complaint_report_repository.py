@@ -44,6 +44,7 @@ async def test_complaint_report_repository_counts_each_status(
                 "pincode": "600001",
                 "failure_type": "Power outage",
                 "description": "Power has been unavailable for several hours",
+                "contact_number": customer.phone_number,
                 "status": status,
             },
         )

@@ -18,7 +18,16 @@ class ComplaintServiceInterface(ABC):
         pass
 
     @abstractmethod
-    async def get_all_complaints(self, db: AsyncSession) -> list[Complaint]:
+    async def get_all_complaints(
+        self,
+        db: AsyncSession,
+        status: str | None = None,
+        priority: str | None = None,
+        area: str | None = None,
+        assigned_to: int | None = None,
+        skip: int = 0,
+        limit: int = 10,
+    ) -> tuple[list[Complaint], int]:
         pass
 
     @abstractmethod

@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.complaint import Complaint
@@ -30,11 +30,41 @@ class ComplaintRepository(ComplaintRepositoryInterface):
 
         return result.scalars().all()
 
-    async def get_all_complaints(self, db: AsyncSession) -> list[Complaint]:
+    async def get_all_complaints(
+        self,
+        db: AsyncSession,
+        status: str | None = None,
+        priority: str | None = None,
+        area: str | None = None,
+        assigned_to: int | None = None,
+        skip: int = 0,
+        limit: int = 10,
+    ) -> tuple[list[Complaint], int]:
+        filters = []
+        if status:
+            filters.append(Complaint.status == status.upper())
+        if priority:
+            filters.append(Complaint.priority == priority.upper())
+        if area:
+            area_pattern = f"%{area.strip()}%"
+            filters.append(
+                or_(
+                    Complaint.district.ilike(area_pattern),
+                    Complaint.street.ilike(area_pattern),
+                    Complaint.pincode.ilike(area_pattern),
+                )
+            )
+        if assigned_to is not None:
+            assigned_complaints = select(ComplaintAssignment.complaint_id).where(
+                ComplaintAssignment.lineman_id == assigned_to
+            )
+            filters.append(Complaint.id.in_(assigned_complaints))
 
-        result = await db.execute(select(Complaint))
-
-        return result.scalars().all()
+        statement = select(Complaint).where(*filters)
+        count_statement = select(func.count(Complaint.id)).where(*filters)
+        result = await db.execute(statement.offset(skip).limit(limit))
+        total = await db.scalar(count_statement)
+        return result.scalars().all(), int(total or 0)
 
     async def assign_complaint(
         self, db: AsyncSession, assignment_data: dict[str, object]

@@ -4,7 +4,15 @@ let user,
   employeesCache = [],
   complaintsCache = [],
   customerPage = 0,
-  employeePage = 0;
+  employeePage = 0,
+  complaintPage = 0,
+  repairPage = 0,
+  employeeFilters = { search: "", is_active: "", role: "" },
+  customerFilters = { search: "", area: "" },
+  complaintFilters = { status: "", priority: "", area: "", assigned_to: "" },
+  repairFilters = { lineman_id: "", complaint_id: "" },
+  customerComplaintFilters = { status: "", priority: "", area: "" },
+  linemanComplaintFilters = { status: "", priority: "", area: "" };
 const pageSize = 10;
 const esc = (value) =>
   String(value ?? "â€”").replace(

@@ -66,14 +66,37 @@ async def test_admin_can_list_customers(
 ) -> None:
     class Service:
         async def get_all_customers(
-            self, db: object, limit: int, offset: int
-        ) -> list[object]:
-            return []
+            self, db: object, limit: int, offset: int, search: str | None,
+            area: str | None,
+        ) -> tuple[list[object], int]:
+            assert (search, area) == (None, None)
+            return [], 0
 
     api_app.dependency_overrides[required_admin] = lambda: sample_admin
     api_app.dependency_overrides[get_customer_service] = Service
     response: Response = await api_client.get("/customers/")
     assert response.status_code == 200 and response.json() == []
+    assert response.headers["x-total-count"] == "0"
+
+
+@pytest.mark.api
+@pytest.mark.asyncio
+async def test_customer_filters_are_forwarded(
+    api_app: FastAPI, api_client: AsyncClient, sample_admin: SimpleNamespace
+) -> None:
+    class Service:
+        async def get_all_customers(
+            self, db: object, limit: int, offset: int, search: str | None,
+            area: str | None,
+        ) -> tuple[list[object], int]:
+            assert (search, area) == ("Meena", "North")
+            return [], 3
+
+    api_app.dependency_overrides[required_admin] = lambda: sample_admin
+    api_app.dependency_overrides[get_customer_service] = Service
+    response = await api_client.get("/customers/?search=Meena&area=North")
+    assert response.status_code == 200
+    assert response.headers["x-total-count"] == "3"
 
 
 @pytest.mark.api

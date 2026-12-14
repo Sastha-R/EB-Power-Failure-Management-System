@@ -72,6 +72,7 @@ async def test_assignment_repository_create_and_list_by_lineman(
             "pincode": "600001",
             "failure_type": "Power outage",
             "description": "Power has been unavailable for hours",
+            "contact_number": customer.phone_number,
         },
     )
 

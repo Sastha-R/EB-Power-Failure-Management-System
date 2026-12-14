@@ -36,7 +36,10 @@ class EmployeeRepositoryInterface(ABC):
         db: AsyncSession,
         limit: int,
         offset: int,
-    ) -> list[Employee]:
+        search: str | None = None,
+        is_active: bool | None = None,
+        role: str | None = None,
+    ) -> tuple[list[Employee], int]:
         pass
 
     @abstractmethod

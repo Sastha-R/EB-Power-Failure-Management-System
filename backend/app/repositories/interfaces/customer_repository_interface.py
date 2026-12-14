@@ -36,7 +36,9 @@ class CustomerRepositoryInterface(ABC):
         db: AsyncSession,
         limit: int,
         offset: int,
-    ) -> list[Customer]:
+        search: str | None = None,
+        area: str | None = None,
+    ) -> tuple[list[Customer], int]:
         pass
 
     @abstractmethod

@@ -7,8 +7,6 @@ async function loadView(view) {
       return loadCustomers();
     case "repairs":
       return loadRepairs();
-    case "profile":
-      return loadProfile();
     case "complaints":
       setPage(
         user.role === "customer"
@@ -21,20 +19,51 @@ async function loadView(view) {
       );
       setLoading();
       try {
-        complaintsCache = await api.get(
-          user.role === "customer"
-            ? "/complaints/my"
-            : user.role === "lineman"
-              ? "/complaints/assigned"
-              : "/complaints/",
-        );
         setStats([]);
-        $("#workspace").innerHTML = complaintTable(
-          complaintsCache,
-          user.role === "admin",
-          "Complaint register",
-          user.role === "lineman",
-        );
+        if (user.role === "admin") {
+          const params = new URLSearchParams({
+            skip: String(complaintPage * pageSize),
+            limit: String(pageSize),
+          });
+          Object.entries(complaintFilters).forEach(([key, value]) => {
+            if (value !== "") params.set(key, value);
+          });
+          const [page, employees] = await Promise.all([
+            api.getPage(`/complaints/?${params}`),
+            api.get("/employees/?limit=100&offset=0&role=LINEMAN&is_active=true"),
+          ]);
+          complaintsCache = page.data;
+          $("#workspace").innerHTML = complaintTable(
+            complaintsCache,
+            true,
+            "Complaint register",
+            false,
+            {
+              tools: complaintFilterControls(employees),
+              pagination: pageControls("complaints", page.total, complaintPage),
+            },
+          );
+        } else {
+          complaintsCache = await api.get(
+            user.role === "customer" ? "/complaints/my" : "/complaints/assigned",
+          );
+          const filters = user.role === "customer"
+            ? customerComplaintFilters
+            : linemanComplaintFilters;
+          const filteredComplaints = filterComplaintRows(complaintsCache, filters);
+          $("#workspace").innerHTML = complaintTable(
+            filteredComplaints,
+            false,
+            "Complaint register",
+            user.role === "lineman",
+            {
+              tools: personalComplaintFilterControls(user.role) +
+                (user.role === "customer"
+                  ? '<button class="btn btn-sm btn-primary" data-action="new-complaint"><i class="bi bi-plus-lg me-1"></i>New complaint</button>'
+                  : ""),
+            },
+          );
+        }
       } catch (error) {
         showError(error);
       }
@@ -119,8 +148,49 @@ document.addEventListener("DOMContentLoaded", async () => {
       const delta = page.dataset.direction === "next" ? 1 : -1;
       if (page.dataset.page === "employees")
         employeePage = Math.max(0, employeePage + delta);
-      else customerPage = Math.max(0, customerPage + delta);
+      else if (page.dataset.page === "customers")
+        customerPage = Math.max(0, customerPage + delta);
+      else if (page.dataset.page === "complaints")
+        complaintPage = Math.max(0, complaintPage + delta);
+      else if (page.dataset.page === "repairs")
+        repairPage = Math.max(0, repairPage + delta);
       await loadView(page.dataset.page);
     }
+  });
+  document.addEventListener("change", (event) => {
+    const form = event.target.closest("[data-filter-form]");
+    if (!form) return;
+    const pages = {
+      employees: () => (employeePage = 0),
+      customers: () => (customerPage = 0),
+      complaints: () => (complaintPage = 0),
+      repairs: () => (repairPage = 0),
+    };
+    pages[form.dataset.filterForm]?.();
+  });
+  document.addEventListener("input", (event) => {
+    const form = event.target.closest("[data-filter-form]");
+    if (!form) return;
+    const pages = {
+      employees: () => (employeePage = 0),
+      customers: () => (customerPage = 0),
+      complaints: () => (complaintPage = 0),
+      repairs: () => (repairPage = 0),
+    };
+    pages[form.dataset.filterForm]?.();
+  });
+  document.addEventListener("submit", async (event) => {
+    const form = event.target.closest("[data-filter-form]");
+    if (!form) return;
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(form));
+    const type = form.dataset.filterForm;
+    if (type === "employees") employeeFilters = values;
+    if (type === "customers") customerFilters = values;
+    if (type === "complaints") complaintFilters = values;
+    if (type === "repairs") repairFilters = values;
+    if (type === "customer-complaints") customerComplaintFilters = values;
+    if (type === "lineman-complaints") linemanComplaintFilters = values;
+    await loadView(type.endsWith("-complaints") ? "complaints" : type);
   });
 });

@@ -60,13 +60,40 @@ async def test_admin_can_list_repair_details(
     api_app: FastAPI, api_client: AsyncClient, sample_admin: SimpleNamespace
 ) -> None:
     class Service:
-        async def get_all_repair_details(self, db: object) -> list[object]:
-            return []
+        async def get_all_repair_details(
+            self, db: object, lineman_id: int | None, complaint_id: int | None,
+            skip: int, limit: int,
+        ) -> tuple[list[object], int]:
+            assert (lineman_id, complaint_id, skip, limit) == (None, None, 0, 10)
+            return [], 0
 
     api_app.dependency_overrides[required_admin] = lambda: sample_admin
     api_app.dependency_overrides[get_repair_service] = Service
     response: Response = await api_client.get("/repairs/")
     assert response.status_code == 200 and response.json() == []
+    assert response.headers["x-total-count"] == "0"
+
+
+@pytest.mark.api
+@pytest.mark.asyncio
+async def test_repair_filters_and_pagination_are_forwarded(
+    api_app: FastAPI, api_client: AsyncClient, sample_admin: SimpleNamespace
+) -> None:
+    class Service:
+        async def get_all_repair_details(
+            self, db: object, lineman_id: int | None, complaint_id: int | None,
+            skip: int, limit: int,
+        ) -> tuple[list[object], int]:
+            assert (lineman_id, complaint_id, skip, limit) == (5, 42, 10, 10)
+            return [], 13
+
+    api_app.dependency_overrides[required_admin] = lambda: sample_admin
+    api_app.dependency_overrides[get_repair_service] = Service
+    response = await api_client.get(
+        "/repairs/?lineman_id=5&complaint_id=42&skip=10&limit=10"
+    )
+    assert response.status_code == 200
+    assert response.headers["x-total-count"] == "13"
 
 
 @pytest.mark.api

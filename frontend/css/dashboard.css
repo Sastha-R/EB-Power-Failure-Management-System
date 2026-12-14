@@ -283,6 +283,24 @@
 .filter-search {
   max-width: 240px;
 }
+.filter-toolbar {
+  display: flex;
+  flex: 1 1 auto;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.filter-toolbar .form-control,
+.filter-toolbar .form-select {
+  width: auto;
+  min-width: 135px;
+  flex: 1 1 135px;
+}
+.filter-toolbar .btn {
+  flex: 0 0 auto;
+}
 .customer-profile {
   padding: 22px;
   display: flex;
@@ -345,6 +363,10 @@
   .panel-head {
     align-items: flex-start;
     flex-direction: column;
+  }
+  .panel-head .filter-toolbar {
+    width: 100%;
+    justify-content: flex-start;
   }
   .panel-body {
     padding-left: 10px;

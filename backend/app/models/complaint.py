@@ -29,7 +29,11 @@ class Complaint(Base):
 
     description: Mapped[str] = mapped_column(Text, nullable=False)
 
-    priority: Mapped[str] = mapped_column(String(20), nullable=False, default="NORMAL")
+    priority: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="MEDIUM", server_default="MEDIUM"
+    )
+
+    contact_number: Mapped[str] = mapped_column(String(10), nullable=False)
 
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="PENDING")
 

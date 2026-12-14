@@ -29,7 +29,14 @@ class RepairServiceInterface(ABC):
         pass
 
     @abstractmethod
-    async def get_all_repair_details(self, db: AsyncSession) -> list[RepairDetail]:
+    async def get_all_repair_details(
+        self,
+        db: AsyncSession,
+        lineman_id: int | None = None,
+        complaint_id: int | None = None,
+        skip: int = 0,
+        limit: int = 10,
+    ) -> tuple[list[RepairDetail], int]:
         pass
 
     # @abstractmethod

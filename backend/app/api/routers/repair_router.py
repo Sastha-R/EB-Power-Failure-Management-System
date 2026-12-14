@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi import APIRouter, Depends, File, Query, Response, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies.auth_dependency import required_admin, required_lineman
@@ -51,5 +51,14 @@ async def get_all_repair_details(
     db: Annotated[AsyncSession, Depends(get_db)],
     current_employee: Annotated[Employee, Depends(required_admin)],
     repair_service: Annotated[RepairService, Depends(get_repair_service)],
+    response: Response,
+    lineman_id: int | None = Query(default=None, ge=1),
+    complaint_id: int | None = Query(default=None, ge=1),
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=10, ge=1, le=100),
 ) -> list[RepairResponse]:
-    return await repair_service.get_all_repair_details(db)
+    repairs, total = await repair_service.get_all_repair_details(
+        db, lineman_id, complaint_id, skip, limit
+    )
+    response.headers["X-Total-Count"] = str(total)
+    return repairs

@@ -71,11 +71,17 @@ class EmployeeService(EmployeeServiceInterface):
         db: AsyncSession,
         limit: int,
         offset: int,
-    ) -> list[Employee]:
+        search: str | None = None,
+        is_active: bool | None = None,
+        role: str | None = None,
+    ) -> tuple[list[Employee], int]:
         return await self.employee_repository.get_all_employees(
             db,
             limit,
             offset,
+            search,
+            is_active,
+            role,
         )
 
     async def deactivate_employee(

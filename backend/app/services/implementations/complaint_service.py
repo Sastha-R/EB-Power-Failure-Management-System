@@ -74,8 +74,19 @@ class ComplaintService(ComplaintServiceInterface):
     ) -> list[Complaint]:
         return await self.complaint_repository.get_customer_complaints(db, customer_id)
 
-    async def get_all_complaints(self, db: AsyncSession) -> list[Complaint]:
-        return await self.complaint_repository.get_all_complaints(db)
+    async def get_all_complaints(
+        self,
+        db: AsyncSession,
+        status: str | None = None,
+        priority: str | None = None,
+        area: str | None = None,
+        assigned_to: int | None = None,
+        skip: int = 0,
+        limit: int = 10,
+    ) -> tuple[list[Complaint], int]:
+        return await self.complaint_repository.get_all_complaints(
+            db, status, priority, area, assigned_to, skip, limit
+        )
 
     async def assign_complaint(
         self, db: AsyncSession, admin_id: int, assignment_data: AssignmentCreate

@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.complaint_assignment import ComplaintAssignment
@@ -50,7 +50,22 @@ class RepairRepository(RepairRepositoryInterface):
 
         return repair
 
-    async def get_all_repair_details(self, db: AsyncSession) -> list[RepairDetail]:
-        result = await db.execute(select(RepairDetail))
+    async def get_all_repair_details(
+        self,
+        db: AsyncSession,
+        lineman_id: int | None = None,
+        complaint_id: int | None = None,
+        skip: int = 0,
+        limit: int = 10,
+    ) -> tuple[list[RepairDetail], int]:
+        filters = []
+        if lineman_id is not None:
+            filters.append(RepairDetail.lineman_id == lineman_id)
+        if complaint_id is not None:
+            filters.append(RepairDetail.complaint_id == complaint_id)
 
-        return result.scalars().all()
+        statement = select(RepairDetail).where(*filters)
+        count_statement = select(func.count(RepairDetail.id)).where(*filters)
+        result = await db.execute(statement.offset(skip).limit(limit))
+        total = await db.scalar(count_statement)
+        return result.scalars().all(), int(total or 0)

@@ -1,5 +1,9 @@
 function pageControls(type, count, page) {
-  return `<div class="pagination-row"><span>Showing ${count} record${count === 1 ? "" : "s"}</span><div class="btn-group"><button class="btn btn-sm btn-outline-secondary" data-page="${type}" data-direction="prev" ${page === 0 ? "disabled" : ""}>Previous</button><button class="btn btn-sm btn-outline-secondary" data-page="${type}" data-direction="next" ${count < pageSize ? "disabled" : ""}>Next</button></div></div>`;
+  const totalPages = Math.ceil(count / pageSize);
+  return `<div class="pagination-row"><span>Page ${count ? page + 1 : 0} of ${totalPages} · ${count} record${count === 1 ? "" : "s"}</span><div class="btn-group"><button class="btn btn-sm btn-outline-secondary" data-page="${type}" data-direction="prev" ${page === 0 ? "disabled" : ""}>Previous</button><button class="btn btn-sm btn-outline-secondary" data-page="${type}" data-direction="next" ${page + 1 >= totalPages ? "disabled" : ""}>Next</button></div></div>`;
+}
+function employeeFilterControls() {
+  return `<form class="filter-toolbar" data-filter-form="employees"><input class="form-control form-control-sm" name="search" placeholder="Search name" value="${esc(employeeFilters.search)}"><select class="form-select form-select-sm" name="is_active"><option value="">All statuses</option><option value="true" ${employeeFilters.is_active === "true" ? "selected" : ""}>Active</option><option value="false" ${employeeFilters.is_active === "false" ? "selected" : ""}>Inactive</option></select><select class="form-select form-select-sm" name="role"><option value="">All roles</option><option value="ADMIN" ${employeeFilters.role === "ADMIN" ? "selected" : ""}>Admin</option><option value="LINEMAN" ${employeeFilters.role === "LINEMAN" ? "selected" : ""}>Lineman</option></select><button class="btn btn-sm btn-outline-primary">Apply</button></form>`;
 }
 async function loadEmployees() {
   activeView = "employees";
@@ -8,9 +12,15 @@ async function loadEmployees() {
   setPage("Employees", "Manage lineman accounts and active status.", "PEOPLE");
   setLoading();
   try {
-    employeesCache = await api.get(
-      `/employees/?limit=${pageSize}&offset=${employeePage * pageSize}`,
-    );
+    const params = new URLSearchParams({
+      limit: String(pageSize),
+      offset: String(employeePage * pageSize),
+    });
+    Object.entries(employeeFilters).forEach(([key, value]) => {
+      if (value !== "") params.set(key, value);
+    });
+    const page = await api.getPage(`/employees/?${params}`);
+    employeesCache = page.data;
     const rows = employeesCache.map(
       (e) =>
         `<tr><td><span class="record-title">${esc(e.username)}</span><div class="small text-secondary">${esc(e.employee_code)}</div></td><td>${esc(e.email)}</td><td>${esc(e.phone_number)}</td><td>${esc(e.role)}</td><td>${e.is_active ? '<span class="status-badge status-repair_completed">Active</span>' : '<span class="status-badge">Inactive</span>'}</td><td>${e.is_active ? iconButton("person-slash", "Deactivate employee", "deactivate-employee", e.id) : iconButton("person-check", "Activate employee", "activate-employee", e.id)}</td></tr>`,
@@ -21,11 +31,8 @@ async function loadEmployees() {
       ["Employee", "Email", "Phone", "Role", "Status", "Actions"],
       rows,
       {
-        pagination: pageControls(
-          "employees",
-          employeesCache.length,
-          employeePage,
-        ),
+        tools: employeeFilterControls(),
+        pagination: pageControls("employees", page.total, employeePage),
         emptyTitle: "No employees found",
         emptyText: "Add a lineman account to get started.",
       },

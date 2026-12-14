@@ -1,3 +1,8 @@
+function repairFilterControls(employees) {
+  return `<form class="filter-toolbar" data-filter-form="repairs"><select class="form-select form-select-sm" name="lineman_id"><option value="">All linemen</option>${employees
+    .map((employee) => `<option value="${employee.id}" ${String(repairFilters.lineman_id) === String(employee.id) ? "selected" : ""}>${esc(employee.username)}</option>`)
+    .join("")}</select><input class="form-control form-control-sm" name="complaint_id" type="number" min="1" placeholder="Complaint ID" value="${esc(repairFilters.complaint_id)}"><button class="btn btn-sm btn-outline-primary">Apply</button></form>`;
+}
 async function loadRepairs() {
   activeView = "repairs";
   $("#primaryAction").innerHTML = "";
@@ -8,10 +13,21 @@ async function loadRepairs() {
   );
   setLoading();
   try {
-    const repairs = await api.get("/repairs/");
+    const params = new URLSearchParams({
+      skip: String(repairPage * pageSize),
+      limit: String(pageSize),
+    });
+    Object.entries(repairFilters).forEach(([key, value]) => {
+      if (value !== "") params.set(key, value);
+    });
+    const [page, employees] = await Promise.all([
+      api.getPage(`/repairs/?${params}`),
+      api.get("/employees/?limit=100&offset=0&role=LINEMAN"),
+    ]);
+    const repairs = page.data;
     const rows = repairs.map(
       (r) =>
-        `<tr><td class="record-title">${esc(r.complaint_id)}</td><td>${esc(r.lineman_id)}</td><td>${esc(r.issue_found)}</td><td>${esc(r.repair_description)}</td><td>${esc(dateText(r.repair_completed_at))}</td><td>${r.repair_image_path ? esc(r.repair_image_path) : "â€”"}</td></tr>`,
+        `<tr><td class="record-title">${esc(r.complaint_id)}</td><td>${esc(r.lineman_id)}</td><td>${esc(r.issue_found)}</td><td>${esc(r.repair_description)}</td><td>${esc(dateText(r.repair_completed_at))}</td><td>${r.repair_image_path ? esc(r.repair_image_path) : "Not uploaded"}</td></tr>`,
     );
     $("#workspace").innerHTML = tablePanel(
       "Completed repairs",
@@ -26,6 +42,8 @@ async function loadRepairs() {
       ],
       rows,
       {
+        tools: repairFilterControls(employees),
+        pagination: pageControls("repairs", page.total, repairPage),
         emptyTitle: "No repairs recorded",
         emptyText: "Completed repair records will appear here.",
       },
