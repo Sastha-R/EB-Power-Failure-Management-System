@@ -125,8 +125,7 @@ Runtime logs are written under `logs/`. Uploads and logs are generated data, not
 
 ## Frontend
 
-The frontend is a static HTML, CSS, and vanilla JavaScript application in `frontend/`. It uses Bootstrap 5.3.3 for responsive layout and components, Bootstrap Icons for icons, and SweetAlert2 for confirmations and notifications. No frontend build step is required.
-
+The frontend is a static HTML, CSS, and JavaScript application in `frontend/`. It uses Bootstrap 5.3 for responsive layout and components, Bootstrap Icons for icons, and SweetAlert2 for confirmations and notifications.
 ### Pages and roles
 
 - `frontend/index.html` is the public landing page. It contains the sign-in and customer registration forms.
@@ -166,13 +165,16 @@ frontend/
 
 The API client in `frontend/js/core/api.js` sends requests to `http://127.0.0.1:8000` and attaches the stored access token to authenticated requests. Change `API_BASE_URL` there when the API uses a different address. The backend CORS configuration currently allows frontend origins on ports 5500 and 5501.
 
-To serve the frontend locally from the repository root, run:
+### Run the Frontend
 
-```powershell
-python -m http.server 5500 --directory frontend
-```
+1. Open the project in VS Code.
+2. Right-click `frontend/index.html`.
+3. Select **Open with Live Server**.
+4. Open the URL provided by Live Server in your browser.
 
-Then open `http://127.0.0.1:5500/`. Start the backend separately using the backend setup instructions above. The app's authentication, complaint, employee/customer management, repair, and report data continues to come from the FastAPI API.
+Start the FastAPI backend separately using the backend setup instructions.
+
+The frontend communicates with the FastAPI backend for authentication, complaint management, employee/customer management, repairs, and reports.
 
 ## Database design
 
