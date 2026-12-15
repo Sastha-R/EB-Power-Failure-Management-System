@@ -28,6 +28,7 @@ PENDING -> ASSIGNED -> REPAIR_COMPLETED -> CLOSED
 | Area | Verified technology or library | Use in this project |
 |---|---|---|
 | API | Python, FastAPI, Uvicorn | Asynchronous HTTP API and application server |
+| Frontend | HTML, CSS, vanilla JavaScript | Responsive customer, administrator, and lineman portal |
 | Validation | Pydantic, `email-validator`, `pydantic-settings` | Request/response models, email validation, environment settings |
 | Database | PostgreSQL, SQLAlchemy async ORM, `asyncpg` | Persistent records and asynchronous queries/sessions |
 | Schema migration | Alembic | Revision-based database schema changes |
@@ -121,6 +122,57 @@ The report feature has its own service and repository interfaces, implementation
 ```
 
 Runtime logs are written under `logs/`. Uploads and logs are generated data, not source modules.
+
+## Frontend
+
+The frontend is a static HTML, CSS, and vanilla JavaScript application in `frontend/`. It uses Bootstrap 5.3.3 for responsive layout and components, Bootstrap Icons for icons, and SweetAlert2 for confirmations and notifications. No frontend build step is required.
+
+### Pages and roles
+
+- `frontend/index.html` is the public landing page. It contains the sign-in and customer registration forms.
+- `frontend/pages/dashboard.html` is the shared authenticated dashboard shell. The signed-in user's role controls which navigation views and actions are available.
+- Administrators can review the overview and manage complaints, employees, customers, and repair records.
+- Customers can review their overview and complaints, submit complaints, and maintain allowed complaint details.
+- Linemen can review assigned complaints and submit repair completion details.
+
+### Frontend files
+
+```text
+frontend/
+|-- index.html                 # Landing page, sign-in, and customer registration
+|-- pages/
+|   `-- dashboard.html         # Shared role-based dashboard shell
+|-- css/
+|   |-- style.css              # Shared and landing page styles
+|   `-- dashboard.css          # Dashboard layout and component styles
+|-- js/
+|   |-- core/
+|   |   |-- api.js              # Central API client and shared API notifications
+|   |   |-- auth.js             # Sign-in, registration, and auth-form toasts
+|   |   `-- common.js           # Shared dashboard state and rendering helpers
+|   |-- components/
+|   |   `-- modal.js            # Dashboard modals and form validation
+|   |-- config/
+|   |   `-- role-config.js      # Role-specific dashboard navigation and labels
+|   `-- dashboard/
+|       |-- dashboard.js        # Dashboard initialization and event handling
+|       |-- overview.js         # Role overview and complaint table rendering
+|       |-- complaints.js       # Complaint actions and workflows
+|       |-- employees.js        # Employee management
+|       |-- customers.js        # Customer management
+|       `-- repairs.js          # Repair record management
+`-- assets/images/             # Landing page media
+```
+
+The API client in `frontend/js/core/api.js` sends requests to `http://127.0.0.1:8000` and attaches the stored access token to authenticated requests. Change `API_BASE_URL` there when the API uses a different address. The backend CORS configuration currently allows frontend origins on ports 5500 and 5501.
+
+To serve the frontend locally from the repository root, run:
+
+```powershell
+python -m http.server 5500 --directory frontend
+```
+
+Then open `http://127.0.0.1:5500/`. Start the backend separately using the backend setup instructions above. The app's authentication, complaint, employee/customer management, repair, and report data continues to come from the FastAPI API.
 
 ## Database design
 
@@ -376,18 +428,6 @@ pytest tests/unit/ -v
 pytest tests/integration/ -v
 pytest tests/api/ -v
 
-
-## Python and software engineering concepts
-
-- **Classes and inheritance:** Models, services, repositories, and utilities are classes. Service/repository implementations inherit abstract base-class contracts.
-- **Abstraction:** `ABC` and `@abstractmethod` define service and repository interfaces.
-- **Constructor dependency injection:** Service constructors receive repository objects. FastAPI dependency provider functions construct and supply the service graph.
-- **Type hints and validation:** The code uses annotations, `Annotated`, optional types such as `str | None`, SQLAlchemy `Mapped` columns, and Pydantic `Field` constraints.
-- **Asynchronous programming:** Routers, services, repositories, database sessions, and upload functions use `async`/`await`. Async context managers manage sessions and database connections. Synchronous SMTP operations are delegated with `run_in_threadpool`.
-- **Decorators:** FastAPI route decorators register endpoints; `Depends` declares dependency resolution; pytest decorators mark asynchronous/category tests.
-- **Exception handling:** Domain errors are raised in services and converted centrally into HTTP responses. The repair completion service rolls back the session if its database operation raises.
-- **Database transactions:** Repository writes commit and refresh rows; repair creation flushes before the service commits the repair and status change together.
-- **Other Python tools:** UUIDs generate employee/customer/complaint identifiers and upload filenames. Context managers manage SMTP and database resources. Logging records operational events. SQLAlchemy filtering, joins, and conditional aggregate expressions perform query work in the database.
 
 ## Local setup (Windows PowerShell)
 
