@@ -79,7 +79,8 @@ function renderNavigation() {
   $("#sideLinks").innerHTML = config.links
     .map(
       ([view, icon, label]) =>
-        `<a href="#${view}" class="side-link ${view === activeView ? "active" : ""}" data-view="${view}"><i class="bi bi-${icon}"></i>${esc(label)}</a>`,
+        `<a href="#${view}" class="side-link ${view === activeView ? "active" : ""}" ` +
+          `data-view="${view}"><i class="bi bi-${icon}"></i>${esc(label)}</a>`,
     )
     .join("");
 }
@@ -99,7 +100,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   renderNavigation();
   await loadOverview();
-  $("#logoutBtn").addEventListener("click", () => {
+  $("#logoutBtn").addEventListener("click", async () => {
+    const answer = await confirmAction("Are you sure you want to sign out?");
+    if (!answer.isConfirmed) return;
     clearAuth();
     location.href = "../index.html";
   });

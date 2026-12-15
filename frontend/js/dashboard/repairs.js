@@ -3,7 +3,9 @@ let repairsCache = [];
 function repairFilterControls(employees) {
   return `<form class="filter-toolbar" data-filter-form="repairs"><select class="form-select form-select-sm" name="lineman_id"><option value="">All linemen</option>${employees
     .map((employee) => `<option value="${employee.id}" ${String(repairFilters.lineman_id) === String(employee.id) ? "selected" : ""}>${esc(employee.username)}</option>`)
-    .join("")}</select><input class="form-control form-control-sm" name="complaint_id" type="number" min="1" placeholder="Complaint ID" value="${esc(repairFilters.complaint_id)}"><button class="btn btn-sm btn-outline-primary">Apply</button></form>`;
+    .join("")}</select>` +
+    `<input class="form-control form-control-sm" name="complaint_id" type="number" min="1" placeholder="Complaint ID" value="${esc(repairFilters.complaint_id)}">` +
+    `<button class="btn btn-sm btn-outline-primary">Apply</button></form>`;
 }
 async function loadRepairs() {
   activeView = "repairs";
@@ -30,7 +32,9 @@ async function loadRepairs() {
     repairsCache = repairs;
     const rows = repairs.map(
       (r) =>
-        `<tr><td class="record-title">${esc(r.complaint_id)}</td><td>${esc(r.lineman_id)}</td><td>${esc(r.issue_found)}</td><td>${esc(r.repair_description)}</td><td>${esc(dateText(r.repair_completed_at))}</td><td>${iconButton("eye", "View repair details", "repair-detail", r.id)}</td></tr>`,
+        `<tr><td class="record-title">${esc(r.complaint_id)}</td><td>${esc(r.lineman_id)}</td>` +
+        `<td>${esc(r.issue_found)}</td><td>${esc(r.repair_description)}</td>` +
+        `<td>${esc(dateText(r.repair_completed_at))}</td><td>${iconButton("eye", "View repair details", "repair-detail", r.id)}</td></tr>`,
     );
     $("#workspace").innerHTML = tablePanel(
       "Completed repairs",
@@ -72,7 +76,12 @@ function repairImageContent(item) {
 function repairDetail(item) {
   $("#detailModal .modal-title").textContent = "Repair details";
   $("#detailBody").innerHTML =
-    `<div class="info-grid"><div class="info-item"><small>Complaint ID</small><strong>${esc(item.complaint_id)}</strong></div><div class="info-item"><small>Lineman ID</small><strong>${esc(item.lineman_id)}</strong></div><div class="info-item"><small>Issue found</small><strong>${esc(item.issue_found)}</strong></div><div class="info-item"><small>Completed</small><strong>${esc(dateText(item.repair_completed_at))}</strong></div><div class="info-item" style="grid-column:1/-1"><small>Repair description</small><strong>${esc(item.repair_description)}</strong></div>${item.remarks ? `<div class="info-item" style="grid-column:1/-1"><small>Remarks</small><strong>${esc(item.remarks)}</strong></div>` : ""}</div>${repairImageContent(item)}`;
+    `<div class="info-grid"><div class="info-item"><small>Complaint ID</small><strong>${esc(item.complaint_id)}</strong></div>` +
+    `<div class="info-item"><small>Lineman ID</small><strong>${esc(item.lineman_id)}</strong></div>` +
+    `<div class="info-item"><small>Issue found</small><strong>${esc(item.issue_found)}</strong></div>` +
+    `<div class="info-item"><small>Completed</small><strong>${esc(dateText(item.repair_completed_at))}</strong></div>` +
+    `<div class="info-item" style="grid-column:1/-1"><small>Repair description</small><strong>${esc(item.repair_description)}</strong></div>` +
+    `${item.remarks ? `<div class="info-item" style="grid-column:1/-1"><small>Remarks</small><strong>${esc(item.remarks)}</strong></div>` : ""}</div>${repairImageContent(item)}`;
   const repairImage = $("#repairDetailImage");
   repairImage?.addEventListener(
     "error",
@@ -89,7 +98,11 @@ function repairDetail(item) {
 function completeRepair(id) {
   showModal(
     "Record repair completion",
-    `${input("Issue found", "issue_found", "text", "", true, 'minlength="5"')}<div class="mb-3"><label class="form-label">Repair description</label><textarea class="form-control" name="repair_description" minlength="5" required></textarea></div><div class="mb-3"><label class="form-label">Remarks (optional)</label><textarea class="form-control" name="remarks"></textarea></div><div class="mb-3"><label class="form-label">Repair image (optional; upload is available after completion)</label><input class="form-control" name="image" type="file" accept=".jpg,.jpeg,.png"></div>`,
+    `${input("Issue found", "issue_found", "text", "", true, 'minlength="5"')}` +
+      `<div class="mb-3"><label class="form-label">Repair description</label><textarea class="form-control" name="repair_description" minlength="5" required></textarea></div>` +
+      `<div class="mb-3"><label class="form-label">Remarks (optional)</label><textarea class="form-control" name="remarks"></textarea></div>` +
+      `<div class="mb-3"><label class="form-label">Repair image (optional; upload is available after completion)</label>` +
+        `<input class="form-control" name="image" type="file" accept=".jpg,.jpeg,.png"></div>`,
     "Complete repair",
     async (data) => {
       await api.post(`/repairs/${id}/complete`, {

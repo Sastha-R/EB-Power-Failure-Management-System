@@ -101,37 +101,109 @@ async function loadOverview() {
   }
 }
 function complaintFilterControls(employees) {
-  return `<form class="filter-toolbar" data-filter-form="complaints"><select class="form-select form-select-sm" name="status"><option value="">All statuses</option>${[
+  return `<form class="filter-toolbar" data-filter-form="complaints">
+  <select class="form-select form-select-sm" name="status"><option value="">All statuses</option>${[
     "PENDING",
     "ASSIGNED",
     "REPAIR_COMPLETED",
     "CLOSED",
   ]
-    .map((value) => `<option value="${value}" ${complaintFilters.status === value ? "selected" : ""}>${value.replaceAll("_", " ")}</option>`)
-    .join("")}</select><input class="form-control form-control-sm" name="priority" placeholder="Priority" value="${esc(complaintFilters.priority)}"><input class="form-control form-control-sm" name="area" placeholder="Area / street / PIN" value="${esc(complaintFilters.area)}"><select class="form-select form-select-sm" name="assigned_to"><option value="">All linemen</option>${employees
-    .map((employee) => `<option value="${employee.id}" ${String(complaintFilters.assigned_to) === String(employee.id) ? "selected" : ""}>${esc(employee.username)}</option>`)
-    .join("")}</select><button class="btn btn-sm btn-outline-primary">Apply</button></form>`;
+    .map(
+      (value) =>
+        `<option value="${value}" ${complaintFilters.status === value ? "selected" : ""}>${value.replaceAll("_", " ")}</option>`,
+    )
+    .join(
+      "",
+    )}</select><input class="form-control form-control-sm" name="priority" placeholder="Priority" value="${esc(complaintFilters.priority)}">
+    <input class="form-control form-control-sm" name="area" placeholder="Area / street / PIN" value="${esc(complaintFilters.area)}">
+    <select class="form-select form-select-sm" name="assigned_to"><option value="">All linemen</option>${employees
+      .map(
+        (employee) =>
+          `<option value="${employee.id}" ${String(complaintFilters.assigned_to) === String(employee.id) ? "selected" : ""}>${esc(employee.username)}</option>`,
+      )
+      .join(
+        "",
+      )}</select><button class="btn btn-sm btn-outline-primary">Apply</button></form>`;
 }
 
 function personalComplaintFilterControls(role) {
-  const filters = role === "customer" ? customerComplaintFilters : linemanComplaintFilters;
-  const filterType = role === "customer" ? "customer-complaints" : "lineman-complaints";
-  return `<form class="filter-toolbar" data-filter-form="${filterType}"><select class="form-select form-select-sm" name="status"><option value="">All statuses</option>${["PENDING", "ASSIGNED", "REPAIR_COMPLETED", "CLOSED"].map((value) => `<option value="${value}" ${filters.status === value ? "selected" : ""}>${value.replaceAll("_", " ")}</option>`).join("")}</select><select class="form-select form-select-sm" name="priority"><option value="">All priorities</option>${["LOW", "MEDIUM", "HIGH", "NORMAL"].map((value) => `<option value="${value}" ${filters.priority === value ? "selected" : ""}>${value}</option>`).join("")}</select><input class="form-control form-control-sm" name="area" placeholder="Area / street / PIN" value="${esc(filters.area)}"><button class="btn btn-sm btn-outline-primary">Apply</button></form>`;
+  const filters =
+    role === "customer" ? customerComplaintFilters : linemanComplaintFilters;
+  const filterType =
+    role === "customer" ? "customer-complaints" : "lineman-complaints";
+  return `<form class="filter-toolbar" data-filter-form="${filterType}">
+  <select class="form-select form-select-sm" name="status">
+  <option value="">All statuses</option>${[
+    "PENDING",
+    "ASSIGNED",
+    "REPAIR_COMPLETED",
+    "CLOSED",
+  ]
+    .map(
+      (value) =>
+        `<option value="${value}"` +
+        `\x20
+  ${filters.status === value ? "selected" : ""}>${value.replaceAll("_", " ")}</option>`,
+    )
+    .join("")}</select>
+  <select class="form-select form-select-sm" name="priority"><option value="">All priorities</option>${[
+    "LOW",
+    "MEDIUM",
+    "HIGH",
+    "NORMAL",
+  ]
+    .map(
+      (value) =>
+        `<option value="${value}" ${filters.priority === value ? "selected" : ""}>${value}</option>`,
+    )
+    .join("")}</select>
+  <input class="form-control form-control-sm" name="area" placeholder="Area / street / PIN" value="${
+    esc(filters.area)}"><button class="btn btn-sm btn-outline-primary">Apply</button></form>`;
 }
 
 function filterComplaintRows(rows, filters) {
   const area = filters.area.trim().toLowerCase();
-  return rows.filter((item) =>
-    (!filters.status || item.status === filters.status) &&
-    (!filters.priority || String(item.priority).toUpperCase() === filters.priority) &&
-    (!area || locationText(item).toLowerCase().includes(area)),
+  return rows.filter(
+    (item) =>
+      (!filters.status || item.status === filters.status) &&
+      (!filters.priority ||
+        String(item.priority).toUpperCase() === filters.priority) &&
+      (!area || locationText(item).toLowerCase().includes(area)),
   );
 }
 
 function complaintTable(list, admin, title, lineman = false, options = {}) {
   const rows = list.map(
     (item) =>
-      `<tr><td><span class="record-title">${esc(item.complaint_number)}</span></td>${admin ? `<td>${esc(item.customer_id)}</td>` : ""}<td>${esc(item.failure_type)}</td><td>${esc(locationText(item))}</td><td>${statusBadge(item.status)}</td><td>${esc(new Date(item.created_at).toLocaleDateString())}</td><td class="record-actions">${iconButton("eye", "View details", "detail", item.id)}${admin && item.status === "PENDING" ? iconButton("person-plus", "Assign lineman", "assign", item.id) : ""}${admin && item.status === "REPAIR_COMPLETED" ? iconButton("check2-circle", "Close complaint", "close", item.id) : ""}${!admin && !lineman && item.status === "PENDING" ? iconButton("pencil", "Edit complaint", "edit-complaint", item.id) + iconButton("image", "Add image", "complaint-image", item.id) : ""}${lineman && item.status === "ASSIGNED" ? `<button class="btn btn-sm btn-primary" data-action="repair" data-id="${esc(item.id)}">Complete repair</button>` : ""}</td></tr>`,
+      `<tr><td><span class="record-title">${esc(
+        item.complaint_number,
+      )}</span></td>${admin ? `<td>${esc(item.customer_id)}</td>` : ""}<td>${esc(
+        item.failure_type,
+      )}</td><td>${esc(locationText(item))}</td><td>${statusBadge(item.status)}</td><td>${esc(
+        new Date(item.created_at).toLocaleDateString(),
+      )}</td><td class="record-actions">${iconButton(
+        "eye",
+        "View details",
+        "detail",
+        item.id,
+      )}${
+        admin && item.status === "PENDING"
+          ? iconButton("person-plus", "Assign lineman", "assign", item.id)
+          : ""
+      }${
+        admin && item.status === "REPAIR_COMPLETED"
+          ? iconButton("check2-circle", "Close complaint", "close", item.id)
+          : ""
+      }${
+        !admin && !lineman && item.status === "PENDING"
+          ? iconButton("pencil", "Edit complaint", "edit-complaint", item.id) +
+            iconButton("image", "Add image", "complaint-image", item.id)
+          : ""
+      }${
+        lineman && item.status === "ASSIGNED"
+          ? `<button class="btn btn-sm btn-primary" data-action="repair" data-id="${esc(item.id)}">Complete repair</button>`
+          : ""
+      }</td></tr>`,
   );
   const headers = [
     "Complaint",

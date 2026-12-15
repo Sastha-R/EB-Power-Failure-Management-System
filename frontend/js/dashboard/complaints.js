@@ -7,7 +7,14 @@ async function openAssign(complaintId) {
       throw new Error("There are no active linemen available to assign.");
     showModal(
       "Assign complaint",
-      `<input type="hidden" name="complaint_id" value="${esc(complaintId)}"><div class="mb-3"><label class="form-label">Lineman</label><select class="form-select" name="lineman_id" required><option value="">Select a lineman</option>${active.map((e) => `<option value="${esc(e.id)}">${esc(e.username)} - ${esc(e.employee_code)}</option>`).join("")}</select></div>${input("Assignment remarks (optional)", "remarks", "text", "", false)}`,
+      `<input type="hidden" name="complaint_id" value="${esc(complaintId)}">` +
+        `<div class="mb-3"><label class="form-label">Lineman</label><select class="form-select" name="lineman_id" required><option value="">Select a lineman</option>${active
+          .map(
+            (e) =>
+              `<option value="${esc(e.id)}">${esc(e.username)} - ${esc(e.employee_code)}</option>`,
+          )
+          .join("")}</select></div>` +
+        `${input("Assignment remarks (optional)", "remarks", "text", "", false)}`,
       "Assign complaint",
       async (data) => {
         await api.post("/complaints/assign", {
@@ -23,12 +30,15 @@ async function openAssign(complaintId) {
     showError(error);
   }
 }
+
+
 function newComplaint() {
   showModal(
     "Register a complaint",
     complaintForm() +
       complaintCreationFields() +
-      `<div class="mb-2"><label class="form-label">Evidence image (optional)</label><input class="form-control" name="image" type="file" accept=".jpg,.jpeg,.png"></div>`,
+      `<div class="mb-2"><label class="form-label">Evidence image (optional)</label>` +
+      `<input class="form-control" name="image" type="file" accept=".jpg,.jpeg,.png"></div>`,
     "Submit complaint",
     async (data) => {
       const image = data.get("image");
@@ -51,6 +61,8 @@ function newComplaint() {
     },
   );
 }
+
+
 function editComplaint(id) {
   const item = complaintsCache.find((c) => c.id === Number(id));
   if (!item) return;
@@ -74,10 +86,13 @@ function editComplaint(id) {
     },
   );
 }
+
+
 function uploadComplaintImage(id) {
   showModal(
     "Add complaint image",
-    '<div class="mb-3"><label class="form-label">Select a JPG or PNG image</label><input class="form-control" name="image" type="file" accept=".jpg,.jpeg,.png" required></div>',
+    '<div class="mb-3"><label class="form-label">Select a JPG or PNG image</label>' +
+      '<input class="form-control" name="image" type="file" accept=".jpg,.jpeg,.png" required></div>',
     "Upload image",
     async (data) => {
       await api.upload(`/complaints/${id}/image`, data.get("image"));
@@ -86,6 +101,8 @@ function uploadComplaintImage(id) {
     },
   );
 }
+
+
 async function closeComplaint(id) {
   const answer = await confirmAction(
     "Close this complaint after confirming the repair is complete?",

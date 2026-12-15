@@ -25,7 +25,7 @@
         >
         <div class="ms-auto d-flex gap-2">
           <button
-            class="btn btn-outline-primary"
+            class="btn btn-outline-dark"
             data-bs-toggle="modal"
             data-bs-target="#loginModal"
           >
@@ -35,7 +35,7 @@
             data-bs-toggle="modal"
             data-bs-target="#signupModal"
           >
-            Create account
+            Sign up
           </button>
         </div>
       </div>
@@ -43,13 +43,9 @@
     <main class="container py-5">
       <section class="hero row align-items-center g-5">
         <div class="col-lg-7">
-          <span class="eyebrow"
-            ><i class="bi bi-lightning-charge-fill me-1"></i> ELECTRICITY
-            SERVICE PORTAL</span
-          >
           <h1 class="display-4 fw-bold mt-3">
             Power issues deserve
-            <span class="text-primary">quick answers.</span>
+            <span class="">quick answers.</span>
           </h1>
           <p class="lead text-secondary mt-4">
             Report an outage, follow your service request, and stay informed
@@ -74,15 +70,11 @@
         </div>
         <div class="col-lg-5">
         <div class="hero-image">
-          <video
-            class="img-fluid"
-            autoplay
-            muted
-            loop
-            playsinline
-          >
-            <source src="assets/images/Renewable Energy.mp4" type="video/mp4" />
-          </video>
+          <img
+          src="assets/images/imgo.jpg"
+          alt="Electricity Distribution Network"
+          class="img-fluid"
+        />
         </div>
       </div>
       </section>
@@ -262,9 +254,15 @@
         </div>
       </div>
     </div>
+    <div
+      id="authToastContainer"
+      class="auth-toast-container"
+      aria-live="polite"
+      aria-atomic="false"
+    ></div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="js/api.js"></script>
-    <script src="js/auth.js"></script>
+    <script src="js/core/api.js"></script>
+    <script src="js/core/auth.js"></script>
   </body>
 </html>
