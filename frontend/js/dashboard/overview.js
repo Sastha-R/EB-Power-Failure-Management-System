@@ -8,7 +8,7 @@ function setStats(items) {
 }
 function setLoading() {
   $("#workspace").innerHTML =
-    '<div class="panel loading-state"><span class="spinner-border spinner-border-sm me-2"></span>Loading service dataâ€¦</div>';
+    '<div class="panel loading-state"><span class="spinner-border spinner-border-sm me-2"></span>Loading service data</div>';
 }
 async function loadOverview() {
   activeView = "overview";
