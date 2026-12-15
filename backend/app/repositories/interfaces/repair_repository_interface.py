@@ -1,9 +1,8 @@
 from abc import ABC, abstractmethod
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.models.complaint_assignment import ComplaintAssignment
 from app.models.repair_detail import RepairDetail
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class RepairRepositoryInterface(ABC):

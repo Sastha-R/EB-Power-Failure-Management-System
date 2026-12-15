@@ -1,11 +1,10 @@
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.repositories.implementations.complaint_report_repository import (
     ComplaintReportRepository,
 )
 from app.services.interfaces.complaint_report_service_interface import (
     ComplaintReportServiceInterface,
 )
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class ComplaintReportService(ComplaintReportServiceInterface):

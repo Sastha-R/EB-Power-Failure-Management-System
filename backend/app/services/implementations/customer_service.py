@@ -1,7 +1,5 @@
 import uuid
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.core.security import hash_password
 from app.exceptions.custom_exceptions.customer_exceptions import (
     CustomerAlreadyExistsError,
@@ -12,6 +10,7 @@ from app.models.customer import Customer
 from app.repositories.implementations.customer_repository import CustomerRepository
 from app.schemas.customer_schema import CustomerCreate
 from app.services.interfaces.customer_service_interface import CustomerServiceInterface
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class CustomerService(CustomerServiceInterface):

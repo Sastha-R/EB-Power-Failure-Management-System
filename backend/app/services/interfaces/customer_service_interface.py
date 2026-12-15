@@ -1,9 +1,8 @@
 from abc import ABC, abstractmethod
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.models.customer import Customer
 from app.schemas.customer_schema import CustomerCreate
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class CustomerServiceInterface(ABC):

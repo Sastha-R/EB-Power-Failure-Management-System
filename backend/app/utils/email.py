@@ -3,9 +3,8 @@ import smtplib
 from email.message import EmailMessage
 from pathlib import Path
 
-from jinja2 import Environment, FileSystemLoader, Template
-
 from app.core.config import settings
+from jinja2 import Environment, FileSystemLoader, Template
 
 BASE_DIR: Path = Path(__file__).resolve().parent.parent
 

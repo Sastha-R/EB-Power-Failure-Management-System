@@ -2,9 +2,8 @@ import os
 import uuid
 
 import aiofiles
-from fastapi import HTTPException, UploadFile, status
-
 from app.core.config import settings
+from fastapi import HTTPException, UploadFile, status
 
 UPLOAD_DIR: str = settings.COMPLAINT_UPLOAD_DIR
 ALLOWED_EXTENSIONS: set[str] = {".jpg", ".jpeg", ".png"}

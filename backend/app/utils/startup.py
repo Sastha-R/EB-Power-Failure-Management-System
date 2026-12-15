@@ -1,9 +1,8 @@
 import logging
 
-from sqlalchemy import select
-
 from app.database.database import SessionLocal
 from app.models import Employee
+from sqlalchemy import select
 
 logger: logging.Logger = logging.getLogger(__name__)
 

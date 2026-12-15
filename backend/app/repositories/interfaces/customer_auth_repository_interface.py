@@ -1,8 +1,7 @@
 from abc import ABC, abstractmethod
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.models.customer import Customer
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class CustomerAuthRepositoryInterface(ABC):

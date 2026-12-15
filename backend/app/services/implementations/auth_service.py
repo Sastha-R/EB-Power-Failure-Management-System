@@ -1,7 +1,4 @@
 import jwt
-from fastapi import HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.core.security import (
     create_access_token,
     create_refresh_token,
@@ -13,6 +10,8 @@ from app.models.employee import Employee
 from app.repositories.implementations.customer_repository import CustomerRepository
 from app.repositories.implementations.employee_repository import EmployeeRepository
 from app.services.interfaces.auth_service_interface import AuthServiceInterface
+from fastapi import HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class AuthService(AuthServiceInterface):

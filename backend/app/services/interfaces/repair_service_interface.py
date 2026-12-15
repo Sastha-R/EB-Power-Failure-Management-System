@@ -1,10 +1,9 @@
 from abc import ABC, abstractmethod
 
-from fastapi import UploadFile
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.models.repair_detail import RepairDetail
 from app.schemas.repair_schema import RepairCreate
+from fastapi import UploadFile
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class RepairServiceInterface(ABC):

@@ -1,11 +1,10 @@
-from sqlalchemy import desc, func, or_, select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.models.complaint import Complaint
 from app.models.complaint_assignment import ComplaintAssignment
 from app.repositories.interfaces.complaint_repository_interface import (
     ComplaintRepositoryInterface,
 )
+from sqlalchemy import desc, func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class ComplaintRepository(ComplaintRepositoryInterface):
@@ -63,9 +62,7 @@ class ComplaintRepository(ComplaintRepositoryInterface):
             filters.append(Complaint.id.in_(assigned_complaints))
 
         statement = (
-            select(Complaint)
-            .where(*filters)
-            .order_by(desc(Complaint.created_at))
+            select(Complaint).where(*filters).order_by(desc(Complaint.created_at))
         )
         count_statement = select(func.count(Complaint.id)).where(*filters)
         result = await db.execute(statement.offset(skip).limit(limit))

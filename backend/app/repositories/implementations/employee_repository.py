@@ -1,10 +1,9 @@
-from sqlalchemy import desc, func, select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.models import Employee
 from app.repositories.interfaces.employee_repository_interface import (
     EmployeeRepositoryInterface,
 )
+from sqlalchemy import desc, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class EmployeeRepository(EmployeeRepositoryInterface):

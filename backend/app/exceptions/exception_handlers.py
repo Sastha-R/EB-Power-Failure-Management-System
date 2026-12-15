@@ -1,11 +1,10 @@
 import logging
 
+from app.exceptions.custom_exceptions.base_exception import BaseCustomException
 from fastapi import HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
-
-from app.exceptions.custom_exceptions.base_exception import BaseCustomException
 
 logger: logging.Logger = logging.getLogger(__name__)
 

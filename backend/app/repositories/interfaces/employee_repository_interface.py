@@ -1,8 +1,7 @@
 from abc import ABC, abstractmethod
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.models.employee import Employee
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class EmployeeRepositoryInterface(ABC):

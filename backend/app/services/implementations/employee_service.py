@@ -1,8 +1,6 @@
 import logging
 import uuid
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.core.security import hash_password
 from app.exceptions.custom_exceptions.employee_exceptions import (
     EmployeeAlreadyExistsError,
@@ -13,6 +11,7 @@ from app.models.employee import Employee
 from app.repositories.implementations.employee_repository import EmployeeRepository
 from app.schemas.employee_schema import EmployeeCreate
 from app.services.interfaces.employee_service_interface import EmployeeServiceInterface
+from sqlalchemy.ext.asyncio import AsyncSession
 
 logger: logging.Logger = logging.getLogger(__name__)
 

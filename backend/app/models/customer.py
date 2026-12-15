@@ -1,9 +1,8 @@
 from datetime import datetime
 
+from app.database.base import Base
 from sqlalchemy import Boolean, DateTime, String, func
 from sqlalchemy.orm import Mapped, mapped_column
-
-from app.database.base import Base
 
 
 class Customer(Base):

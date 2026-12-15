@@ -1,11 +1,10 @@
-from sqlalchemy import desc, func, select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.models.complaint_assignment import ComplaintAssignment
 from app.models.repair_detail import RepairDetail
 from app.repositories.interfaces.repair_repository_interface import (
     RepairRepositoryInterface,
 )
+from sqlalchemy import desc, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class RepairRepository(RepairRepositoryInterface):

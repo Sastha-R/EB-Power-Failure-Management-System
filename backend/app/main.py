@@ -1,8 +1,7 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-
-from fastapi import FastAPI
+from pathlib import Path
 
 from app.api.routers.auth_router import auth_router
 from app.api.routers.complaint_report_router import complaint_report_router
@@ -20,9 +19,9 @@ from app.middleware.request_logging_middleware import (
 )
 from app.utils.logging_config import setup_logging
 from app.utils.startup import check_admin_exists
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pathlib import Path
 
 setup_logging()
 
@@ -60,11 +59,7 @@ app.add_middleware(
 )
 UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
 
-app.mount(
-    "/uploads",
-    StaticFiles(directory=UPLOAD_DIR),
-    name="uploads"
-)
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 register_exception_handlers(app)
 
 

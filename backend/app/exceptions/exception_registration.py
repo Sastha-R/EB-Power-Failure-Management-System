@@ -1,7 +1,3 @@
-from fastapi import FastAPI, HTTPException
-from fastapi.exceptions import RequestValidationError
-from sqlalchemy.exc import SQLAlchemyError
-
 from app.exceptions.custom_exceptions.base_exception import (
     BaseCustomException,
 )
@@ -12,6 +8,9 @@ from app.exceptions.exception_handlers import (
     http_exception_handler,
     validation_exception_handler,
 )
+from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from sqlalchemy.exc import SQLAlchemyError
 
 
 def register_exception_handlers(app: FastAPI) -> None:

@@ -1,10 +1,9 @@
 from abc import ABC, abstractmethod
 
-from fastapi import UploadFile
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.models.complaint import Complaint
 from app.schemas.complaint_schema import ComplaintCreate
+from fastapi import UploadFile
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class ComplaintServiceInterface(ABC):

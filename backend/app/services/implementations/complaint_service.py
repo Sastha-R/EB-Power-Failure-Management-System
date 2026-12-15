@@ -1,10 +1,6 @@
 import logging
 import uuid
 
-from fastapi import HTTPException, UploadFile, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from starlette.concurrency import run_in_threadpool
-
 from app.core.config import settings
 from app.exceptions.custom_exceptions.complaint_exceptions import (
     ComplaintNotEditableError,
@@ -32,6 +28,9 @@ from app.services.interfaces.complaint_service_interface import (
 )
 from app.utils.email import send_complaint_closed_email, send_complaint_registered_email
 from app.utils.file_upload import upload_image
+from fastapi import HTTPException, UploadFile, status
+from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.concurrency import run_in_threadpool
 
 logger: logging.Logger = logging.getLogger(__name__)
 
