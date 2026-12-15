@@ -128,6 +128,10 @@ document.addEventListener("DOMContentLoaded", async () => {
           const item = complaintsCache.find((c) => c.id === Number(id));
           if (item) complaintDetail(item);
         }
+        if (kind === "repair-detail") {
+          const item = repairsCache.find((repair) => repair.id === Number(id));
+          if (item) repairDetail(item);
+        }
         if (kind === "assign") await openAssign(id);
         if (kind === "close") await closeComplaint(id);
         if (kind === "edit-complaint") editComplaint(id);

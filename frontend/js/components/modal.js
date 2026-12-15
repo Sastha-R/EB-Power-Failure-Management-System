@@ -37,8 +37,34 @@ function complaintForm(item = {}) {
 function complaintCreationFields() {
   return `<div class="row g-2 mt-1"><div class="col-md-6"><label class="form-label">Priority</label><select class="form-select" name="priority" required><option value="LOW">LOW</option><option value="MEDIUM" selected>MEDIUM</option><option value="HIGH">HIGH</option></select></div><div class="col-md-6"><label class="form-label">Contact number</label><input class="form-control" name="contact_number" type="tel" inputmode="numeric" minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" title="Enter a 10-digit phone number starting with 6, 7, 8, or 9" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" required><div class="form-text">Enter 10 digits, starting with 6–9.</div></div></div>`;
 }
+function complaintImageContent(item) {
+  const imagePath = String(item.image_path || "")
+    .trim()
+    .replace(/\\/g, "/")
+    .replace(/^\/+/, "");
+  if (!imagePath)
+    return '<p class="small text-secondary mt-3 mb-0">No complaint image available</p>';
+
+  const imageUrl = `${API_BASE_URL}/${imagePath
+    .split("/")
+    .map((part) => encodeURIComponent(part))
+    .join("/")}`;
+  return `<img id="complaintDetailImage" class="image-preview" src="${esc(imageUrl)}" alt="Complaint image">`;
+}
 function complaintDetail(item) {
+  $("#detailModal .modal-title").textContent = "Complaint details";
   $("#detailBody").innerHTML =
-    `<div class="d-flex justify-content-between align-items-start mb-3"><div><div class="eyebrow">${esc(item.complaint_number)}</div><div class="mt-2">${statusBadge(item.status)}</div></div><div class="text-end text-secondary small">${esc(dateText(item.created_at))}</div></div><div class="info-grid"><div class="info-item"><small>Failure type</small><strong>${esc(item.failure_type)}</strong></div><div class="info-item"><small>Priority</small><strong>${esc(item.priority)}</strong></div><div class="info-item"><small>Service address</small><strong>${esc(locationText(item))}</strong></div><div class="info-item"><small>Last updated</small><strong>${esc(dateText(item.updated_at))}</strong></div><div class="info-item" style="grid-column:1/-1"><small>Description</small><strong>${esc(item.description)}</strong></div></div>${item.image_path ? `<p class="small text-secondary mt-3 mb-0">Complaint image: ${esc(item.image_path)}</p>` : ""}`;
+    `<div class="d-flex justify-content-between align-items-start mb-3"><div><div class="eyebrow">${esc(item.complaint_number)}</div><div class="mt-2">${statusBadge(item.status)}</div></div><div class="text-end text-secondary small">${esc(dateText(item.created_at))}</div></div><div class="info-grid"><div class="info-item"><small>Failure type</small><strong>${esc(item.failure_type)}</strong></div><div class="info-item"><small>Priority</small><strong>${esc(item.priority)}</strong></div><div class="info-item"><small>Service address</small><strong>${esc(locationText(item))}</strong></div><div class="info-item"><small>Last updated</small><strong>${esc(dateText(item.updated_at))}</strong></div><div class="info-item" style="grid-column:1/-1"><small>Description</small><strong>${esc(item.description)}</strong></div></div>${complaintImageContent(item)}`;
+  const complaintImage = $("#complaintDetailImage");
+  complaintImage?.addEventListener(
+    "error",
+    () => {
+      const fallback = document.createElement("p");
+      fallback.className = "small text-secondary mt-3 mb-0";
+      fallback.textContent = "No complaint image available";
+      complaintImage.replaceWith(fallback);
+    },
+    { once: true },
+  );
   bootstrap.Modal.getOrCreateInstance($("#detailModal")).show();
 }

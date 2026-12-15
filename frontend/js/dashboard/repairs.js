@@ -1,3 +1,5 @@
+let repairsCache = [];
+
 function repairFilterControls(employees) {
   return `<form class="filter-toolbar" data-filter-form="repairs"><select class="form-select form-select-sm" name="lineman_id"><option value="">All linemen</option>${employees
     .map((employee) => `<option value="${employee.id}" ${String(repairFilters.lineman_id) === String(employee.id) ? "selected" : ""}>${esc(employee.username)}</option>`)
@@ -25,9 +27,10 @@ async function loadRepairs() {
       api.get("/employees/?limit=100&offset=0&role=LINEMAN"),
     ]);
     const repairs = page.data;
+    repairsCache = repairs;
     const rows = repairs.map(
       (r) =>
-        `<tr><td class="record-title">${esc(r.complaint_id)}</td><td>${esc(r.lineman_id)}</td><td>${esc(r.issue_found)}</td><td>${esc(r.repair_description)}</td><td>${esc(dateText(r.repair_completed_at))}</td><td>${r.repair_image_path ? esc(r.repair_image_path) : "Not uploaded"}</td></tr>`,
+        `<tr><td class="record-title">${esc(r.complaint_id)}</td><td>${esc(r.lineman_id)}</td><td>${esc(r.issue_found)}</td><td>${esc(r.repair_description)}</td><td>${esc(dateText(r.repair_completed_at))}</td><td>${iconButton("eye", "View repair details", "repair-detail", r.id)}</td></tr>`,
     );
     $("#workspace").innerHTML = tablePanel(
       "Completed repairs",
@@ -38,7 +41,7 @@ async function loadRepairs() {
         "Issue found",
         "Repair description",
         "Completed",
-        "Image",
+        "Actions",
       ],
       rows,
       {
@@ -51,6 +54,37 @@ async function loadRepairs() {
   } catch (error) {
     showError(error);
   }
+}
+function repairImageContent(item) {
+  const imagePath = String(item.repair_image_path || "")
+    .trim()
+    .replace(/\\/g, "/")
+    .replace(/^\/+/, "");
+  if (!imagePath)
+    return '<p class="small text-secondary mt-3 mb-0">No repair image available</p>';
+
+  const imageUrl = `${API_BASE_URL}/${imagePath
+    .split("/")
+    .map((part) => encodeURIComponent(part))
+    .join("/")}`;
+  return `<img id="repairDetailImage" class="image-preview" src="${esc(imageUrl)}" alt="Repair image">`;
+}
+function repairDetail(item) {
+  $("#detailModal .modal-title").textContent = "Repair details";
+  $("#detailBody").innerHTML =
+    `<div class="info-grid"><div class="info-item"><small>Complaint ID</small><strong>${esc(item.complaint_id)}</strong></div><div class="info-item"><small>Lineman ID</small><strong>${esc(item.lineman_id)}</strong></div><div class="info-item"><small>Issue found</small><strong>${esc(item.issue_found)}</strong></div><div class="info-item"><small>Completed</small><strong>${esc(dateText(item.repair_completed_at))}</strong></div><div class="info-item" style="grid-column:1/-1"><small>Repair description</small><strong>${esc(item.repair_description)}</strong></div>${item.remarks ? `<div class="info-item" style="grid-column:1/-1"><small>Remarks</small><strong>${esc(item.remarks)}</strong></div>` : ""}</div>${repairImageContent(item)}`;
+  const repairImage = $("#repairDetailImage");
+  repairImage?.addEventListener(
+    "error",
+    () => {
+      const fallback = document.createElement("p");
+      fallback.className = "small text-secondary mt-3 mb-0";
+      fallback.textContent = "No repair image available";
+      repairImage.replaceWith(fallback);
+    },
+    { once: true },
+  );
+  bootstrap.Modal.getOrCreateInstance($("#detailModal")).show();
 }
 function completeRepair(id) {
   showModal(
